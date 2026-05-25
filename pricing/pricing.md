@@ -1,6 +1,6 @@
 # Pricing — Deep Dive
 
-> For the full system context (matching, ETA, demand forecasting, repositioning, feedback loop), see [`system-overview.md`](./system-overview.md).
+> For the full system context (matching, ETA, demand forecasting, repositioning, feedback loop), see [`system-overview.md`](../system-overview.md).
 >
 > This file is the **pricing-specific** deep dive: layers, dynamics, and design trade-offs.
 
@@ -24,13 +24,13 @@ Pricing is built up in layers — each one adds responsiveness at the cost of co
   - zone demand, available drivers
   - time of day, weather
   - nearby events, historical patterns
-- **Objective:** maximize completed rides / revenue while keeping wait times reasonable.
+- **Objective:** maximize completed rides / revenue while keeping wait times reasonable — subject to competitive guardrails (see [`pricing-model/competitors.md`](./competitors.md)).
 
 ### 1.3 Time-of-Day / Predictive Pricing (anticipatory layer)
 - Forecasts demand **15–30 min ahead** using historical patterns (e.g. Friday 6pm CBD).
 - Proactively adjusts prices *before* the surge actually hits.
 - Pre-positions the market rather than playing catch-up.
-- Depends heavily on **demand forecasting** (see system overview §2).
+- Depends heavily on **demand forecasting** (see system overview section2).
 
 ### 1.4 Personalized Pricing (controversial frontier)
 - Different prices for different riders in the same zone.
@@ -49,10 +49,11 @@ Pricing both depends on and shapes the other subsystems. Full diagram in [`syste
 | Direction | Relationship |
 |---|---|
 | **ETA → Pricing** | Upfront price depends on estimated trip duration. If ETA is wrong, pricing is wrong → bad rider experience. **ETA accuracy is upstream of pricing accuracy.** |
-| **Demand Forecasting → Pricing** | Enables anticipatory surge (§1.3) — set prices before the shock, not after. |
+| **Demand Forecasting → Pricing** | Enables anticipatory surge (section1.3) — set prices before the shock, not after. |
 | **Pricing → Matching** | Pricing runs first at zone level and shapes the pool of requests entering dispatch. Matching is micro-logistics on that filtered pool. Price can also be a *feature* in matching (high surge → higher predicted acceptance for long pickups). |
 | **Pricing ↔ Repositioning** | Surge acts as a *passive* repositioning signal — drivers migrate to high-price zones. Dedicated repositioning algorithms go further (predicting stadium ends, flight arrivals). **Good repositioning means less aggressive pricing is needed** — they work in tension. |
 | **Matching → Utilization → Pricing** | Efficient matching (short pickups, less deadheading) = more rides/hr/driver = higher *effective* supply = less need to surge. |
+| **Competitive Intelligence → Pricing** | Competitor price estimates (inferred indirectly) bound the optimization output. Conversion-rate drops without an internal price change signal a competitor is cheaper. See [`pricing-model/competitors.md`](./competitors.md). |
 
 **Asymmetry to remember:** riders see the price *before* entering the queue; drivers never see the price. That's why surge suppresses demand directly but only attracts supply *indirectly* (through heat maps and surge-zone signals).
 
@@ -119,5 +120,6 @@ This is the **classic control-theory instability problem**.
 - **Oscillation = control-theory instability.** RL helps because it optimizes the trajectory.
 - **Pricing sits downstream of ETA & forecasting, upstream of matching.**
 - **Riders are price-filtered; drivers aren't.** Price only attracts supply *indirectly*.
+- **Competitive bounds cap the optimization output** — you never observe competitor prices directly; conversion-rate drops are the signal that you've been undercut.
 
 For the full pipeline (where pricing fits, the feedback loop, the rider/driver pool asymmetry in full), see [`system-overview.md`](./system-overview.md).

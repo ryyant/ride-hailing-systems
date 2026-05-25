@@ -2,7 +2,8 @@
 
 The end-to-end view of how a ride-hailing platform stitches its subsystems together. Each subsystem has its own deep-dive notes:
 
-- **Pricing** → see [`pricing.md`](./pricing.md)
+- **Pricing** → see [`pricing.md`](./pricing/pricing.md)
+- **Competitor Pricing** → see [`pricing/competitors.md`](./pricing/competitors.md)
 - *(future: matching, ETA, demand forecasting, repositioning)*
 
 ---
@@ -26,6 +27,7 @@ The platform is an **ecosystem of interdependent algorithms**. No single model d
 |---|---|---|
 | **Demand forecasting** (predict demand by zone) | Anticipates *where* and *when* rides will be needed | Pricing (anticipatory surge), Repositioning (where to nudge drivers) |
 | **Repositioning** (nudge idle drivers) | Pre-positions supply toward predicted hotspots | The Available drivers pool used in matching |
+| **Competitive monitoring** (track competitor fares via indirect signals) | Infers relative price position without direct access to competitor engines | Pricing (guardrails + demand model features) |
 
 **Why they matter:** Good background systems mean fewer shocks for the per-ride pipeline to absorb. Supply already in place → less aggressive surge needed later.
 
@@ -50,6 +52,7 @@ The right column of the diagram shows things flowing *into* pipeline nodes from 
 
 - **Supply / Demand ratio** → feeds **Pricing (step 2)**. This is the live measurement behind surge.
 - **Available drivers pool** → feeds **Matching (step 4)**. Drivers sit here without seeing prices.
+- **Competitive price bounds** → feeds **Pricing (step 2)**. Sets guardrails on the output (e.g. don't exceed competitor by >20%) rather than driving the core optimization. See [`pricing/competitors.md`](./pricing/competitors.md).
 
 ---
 
@@ -79,6 +82,7 @@ The two pools converge at the **Matching model (step 4)**.
 | ETA → Pricing | Trip time + distance | Bad ETA = bad price = bad experience |
 | Pricing → Matching | Price-filtered rider pool | Matching only sees serious requests |
 | Matching → Pricing (indirect) | Driver utilization | Efficient matching = higher effective supply = less surge |
+| Competitive Intelligence → Pricing | Competitor price estimates + conversion signals | Sets bounds on the optimization output; price-gap feeds into demand model as a feature |
 
 ---
 
@@ -92,6 +96,7 @@ Completed-ride data flows back to improve every model:
 | Accept/reject rate at step 3 | **Pricing model** |
 | Driver accept/decline at step 5 | **Matching model** |
 | Cancellations + completion patterns | **Demand forecasting** |
+| Conversion rate drop / request-to-ride ratio spike (without internal price change) | **Competitive intelligence** — signals a competitor has undercut your price |
 
 Every completed ride is a training signal. This is what lets ML-based systems (especially RL-based pricing) learn over time.
 
@@ -104,5 +109,6 @@ Every completed ride is a training signal. This is what lets ML-based systems (e
 - **Pricing is the demand-shaping node**; matching is the micro-logistics node.
 - **Riders are price-filtered; drivers aren't** — the two pools meet at matching.
 - **Feedback loop closes the system** — every ride trains every model.
+- **Competitive intelligence shapes guardrails, not the core engine** — you infer competitor prices indirectly; conversion-rate drops are the real-time signal.
 
-For the deep dive on how pricing actually works (surge layers, convergence dynamics, oscillation, RL), see [`pricing.md`](./pricing.md).
+For the deep dive on how pricing actually works (surge layers, convergence dynamics, oscillation, RL), see [`pricing.md`](./pricing/pricing.md).
