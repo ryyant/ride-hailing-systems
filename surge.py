@@ -1,11 +1,11 @@
-"""Surge multiplier — pricing.md section1.2 and section3 (convergence dynamics).
+"""Surge multiplier — pricing.md section1.2 and section4 (convergence dynamics).
 
-Implements the three design knobs from section3.3:
+Implements the three design knobs from section4.3:
   - step_cap        — max Δmultiplier per cycle (gradient-descent-style learning rate)
   - smoothing_alpha — EMA weight on the new reading vs. recent history
   - update frequency is the caller's concern: call update_multiplier() once per tick
 
-Without step_cap and smoothing, ratio-based surge oscillates (section3.4).
+Without step_cap and smoothing, ratio-based surge oscillates (section4.4).
 """
 
 from dataclasses import dataclass

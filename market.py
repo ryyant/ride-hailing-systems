@@ -1,8 +1,8 @@
-"""Market state — pricing.md section 3.1 + 3.2.
+"""Market state — pricing.md section 4.1 + 4.2.
 
-A market tick now has three phases:
+A market tick has three phases:
   1. New requests arrive (inflow_per_tick) — keeps the market alive. Without
-     this, demand only decays and section 3.4 oscillation can't manifest.
+     this, demand only decays and section 4.4 oscillation can't manifest.
   2. Riders & drivers react to the current surge multiplier.
   3. Matching consumes some demand (drivers serve riders, one-for-one this tick).
 
@@ -10,7 +10,7 @@ Idealizations to keep the model legible:
   - Supply represents *available* drivers; serving a ride doesn't remove them
     (driver finishes and is immediately available again).
   - Reaction is linear in (multiplier - 1.0). Crude but enough to feel the
-    trade-offs in section 3.3.
+    trade-offs in section 4.3.
 """
 
 from dataclasses import dataclass

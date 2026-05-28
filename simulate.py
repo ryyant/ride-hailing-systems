@@ -1,4 +1,8 @@
-"""Pricing simulator — step 2 on the improvement ladder (continuous market).
+"""Pricing simulator — pricing.md section4 (convergence dynamics).
+
+Drives the surge controller (`surge.py`) against a continuous market
+(`market.py`) so the section4.3 design knobs and the section4.4 oscillation
+problem are observable end-to-end.
 
 A Scenario bundles everything you need to run one experiment: an initial
 market state, an inflow rate, a controller config, and how long to run.
@@ -14,7 +18,6 @@ by a summary line so you can compare controller behaviors head-to-head:
 """
 
 from dataclasses import dataclass, field
-from typing import List
 
 from market import Market
 from surge import SurgeConfig, update_multiplier
@@ -39,7 +42,7 @@ class Scenario:
     cfg: SurgeConfig = field(default_factory=SurgeConfig)
 
 
-def run(scenario: Scenario) -> List[TickRecord]:
+def run(scenario: Scenario) -> list[TickRecord]:
     market = Market(scenario.initial_demand, scenario.initial_supply, scenario.inflow_per_tick)
     multiplier = 1.0
     records = [TickRecord(0, multiplier, market.demand, market.supply, 0.0)]
@@ -50,7 +53,7 @@ def run(scenario: Scenario) -> List[TickRecord]:
     return records
 
 
-def count_reversals(values: List[float]) -> int:
+def count_reversals(values: list[float]) -> int:
     """How many times a sequence changes direction (oscillation indicator)."""
     deltas = [b - a for a, b in zip(values, values[1:])]
     signs = [1 if d > 1e-6 else -1 if d < -1e-6 else 0 for d in deltas]
@@ -58,7 +61,7 @@ def count_reversals(values: List[float]) -> int:
     return sum(1 for a, b in zip(nonzero, nonzero[1:]) if a != b)
 
 
-def summarize(records: List[TickRecord]) -> dict:
+def summarize(records: list[TickRecord]) -> dict:
     surges = [r.multiplier for r in records]
     return {
         "peak": max(surges),
@@ -87,7 +90,7 @@ def print_run(scenario: Scenario) -> None:
 
 SCENARIOS = [
     Scenario(
-        label="one-shot shock (no inflow) - original behavior",
+        label="one-shot shock (no inflow)",
         inflow_per_tick=0.0,
         cfg=SurgeConfig(),
     ),

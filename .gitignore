@@ -15,19 +15,11 @@ Thumbs.db
 *.pem
 *.key
 
-# Deps
-node_modules/
+# Python
 __pycache__/
 *.pyc
 .venv/
 venv/
-
-# Build outputs
-dist/
-build/
-.next/
-out/
-*.egg-info/
 
 # Logs
 *.log

@@ -1,19 +1,33 @@
-# Ride-Hailing Systems
+# Ride Pricing Systems
 
-Study notes on ride-hailing system design — how pricing, matching, ETA, demand forecasting, and repositioning fit together end-to-end.
+Study notes on how ride-hailing platforms price rides — base fare, surge, predictive and personalized layers — plus a small Python simulation of the surge convergence dynamics.
+
+The notes are the spec; the code makes the notes concrete. Pricing is the focus, but it only makes sense in context, so the broader platform (matching, ETA, demand forecasting, repositioning, feedback loop) is sketched in `system-context.md`.
 
 ## Contents
 
-- [`system-overview.md`](./system-overview.md) — bird's-eye view of the full system: background layer, per-ride pipeline (steps 1–6), feedback loop.
-- [`pricing/pricing.md`](./pricing/pricing.md) — deep dive on pricing: layers (base → surge → predictive → personalized), convergence dynamics, oscillation, RL.
-- [`pricing/competitors.md`](./pricing/competitors.md) — competitor pricing intelligence: indirect signals, data sources, and how competitive bounds constrain (not replace) the pricing engine.
-- [`image.png`](./image.png) — system flowchart referenced from both notes.
+- [`system-context.md`](./system-context.md) — bird's-eye view of the ride-hailing system: background models, per-ride pipeline (steps 1–6), feedback loop.
+- [`pricing.md`](./pricing.md) — pricing deep dive: layers (base → surge → predictive → personalized), the constrained optimization, convergence dynamics, oscillation, RL.
+- [`competitors.md`](./competitors.md) — competitive intelligence: indirect signals, data sources, and how competitive bounds constrain (not replace) the pricing engine.
+- [`flowchart.png`](./flowchart.png) — system flowchart embedded in `system-context.md`.
+- `base_fare.py`, `surge.py`, `market.py`, `simulate.py` — Python simulation of the surge controller and convergence dynamics from `pricing.md §4`.
 
-## How to read
+## Reading Order
 
-Start with `system-overview.md` for the big picture, then drop into `pricing/pricing.md` for the pricing-specific reasoning. Each subsystem deep-dive (matching, ETA, etc.) will live in `pricing/` as it's added.
+Start with `system-context.md` for the big picture, then `pricing.md` for pricing-specific reasoning, then `competitors.md` for competitive intelligence.
+
+## Running the Simulation
+
+Stdlib only — no install step.
+
+```bash
+python3 simulate.py
+```
+
+Runs several scenarios (one-shot shock, continuous market, aggressive controller, sluggish controller) and prints per-tick demand, supply, surge multiplier, and rides served. The summary line at the end of each scenario reports `peak`, `final`, `served`, `unserved`, and `reversals` — the last being an oscillation indicator (see `pricing.md §4.4`).
 
 ## Stack
 
 - Markdown notes
+- Python 3 (stdlib only)
 - PNG diagram
